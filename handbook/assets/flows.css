@@ -77,29 +77,21 @@
 .md-typeset .flow-head a:focus-visible { color: var(--lane); }
 .md-typeset .flow-goal { color: var(--md-default-fg-color--light); margin-top: 0.15rem; }
 
-/* the row of steps; the thin line behind the nodes joins the first and last centre.
-   --steps follows the number of steps, so every step stays on one row. */
+/* the row of steps: one column per step, however many steps the lane has (no count to keep
+   in step with the markup). The thin line behind the nodes only shows in the gaps, so it is
+   inset just enough to hide its ends behind the first and the last node. */
 .md-typeset ol.flow-steps {
   position: relative;
   display: grid;
-  --col-gap: 0.7rem;
-  grid-template-columns: repeat(var(--steps, 6), minmax(0, 1fr));
-  column-gap: var(--col-gap);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  column-gap: 0.7rem;
   margin: 0;
   padding: 0;
   list-style: none;
   background: linear-gradient(var(--md-default-fg-color--lighter), var(--md-default-fg-color--lighter))
-    center / calc(100% - 100% / var(--steps, 6)) 1px no-repeat;
+    center / calc(100% - 3rem) 1px no-repeat;
 }
-.md-typeset ol.flow-steps:has(> li:nth-child(2)) { --steps: 2; }
-.md-typeset ol.flow-steps:has(> li:nth-child(3)) { --steps: 3; }
-.md-typeset ol.flow-steps:has(> li:nth-child(4)) { --steps: 4; }
-.md-typeset ol.flow-steps:has(> li:nth-child(5)) { --steps: 5; }
-.md-typeset ol.flow-steps:has(> li:nth-child(6)) { --steps: 6; }
-.md-typeset ol.flow-steps:has(> li:nth-child(7)) { --steps: 7; }
-.md-typeset ol.flow-steps:has(> li:nth-child(8)) { --steps: 8; }
-.md-typeset ol.flow-steps:has(> li:nth-child(9)) { --steps: 9; }
-.md-typeset ol.flow-steps:has(> li:nth-child(10)) { --steps: 10; }
 .md-typeset ol.flow-steps > li {
   position: relative;
   margin: 0;
@@ -124,8 +116,6 @@
   hyphens: auto;
   transition: background-color 0.35s ease, border-color 0.35s ease, color 0.35s ease;
 }
-/* a long lane (8 or more steps) uses slightly smaller labels */
-.md-typeset ol.flow-steps:has(> li:nth-child(8)) a { font-size: 0.64rem; }
 .md-typeset .flow-steps a:hover,
 .md-typeset .flow-steps a:focus-visible,
 .md-typeset .flow-steps li.is-active a {
@@ -245,6 +235,7 @@
 @container flows (max-width: 44rem) {
   .md-typeset .flow-lane { grid-template-columns: 1fr; gap: 0.6rem; }
   .md-typeset ol.flow-steps {
+    grid-auto-flow: row;
     grid-template-columns: 1fr;
     row-gap: 0.55rem;
     background: none;

@@ -24,11 +24,11 @@ hooks:
 
 # Figures: animated workflow lanes on the home page, static diagrams elsewhere
 extra_css:
-  - assets/flows.css
-  - assets/figs.css
+  - assets/flows.css?v=2
+  - assets/figs.css?v=2
 extra_javascript:
-  - assets/flows.js
-  - assets/figs.js
+  - assets/flows.js?v=2
+  - assets/figs.js?v=2
 
 watch:
   - skills

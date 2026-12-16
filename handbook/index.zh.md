@@ -22,7 +22,7 @@ hide:
 <li class="flow-handoff" markdown="span">[用 OpGuard 定位](1-pretraining/localize-with-opguard.md)<span class="flow-desc">采集两次运行，找到第一个结果不同的算子，从它往回追到原因，修复后再确认。</span></li>
 <li markdown="span">[训练 step](1-pretraining/training-step.md)<span class="flow-desc">如果原因在反向传播、优化器、loss 或恢复训练里，就让这一部分逐 bit 可重复。</span></li>
 <li markdown="span">[数据并行](1-pretraining/data-parallel.md)<span class="flow-desc">如果原因是跨 rank 求和或分片的梯度，就让求和结果不受任务划分方式的影响。</span></li>
-<li markdown="span">[torch.compile 与 CUDA graph](1-pretraining/capture-compiled-code.md)<span class="flow-desc">如果训练任务用了 `torch.compile` 或 CUDA graph，就在编译后的代码内部取 fingerprint，因为 eager 采集看不到那里。</span></li>
+<li markdown="span">[编译后的代码](1-pretraining/capture-compiled-code.md)<span class="flow-desc">如果训练任务用了 `torch.compile` 或 CUDA graph，就在编译后的代码内部取 fingerprint，因为 eager 采集看不到那里。</span></li>
 <li markdown="span">[SDC](1-pretraining/sdc.md)<span class="flow-desc">排除了软件原因之后，找出悄悄返回错误数值的硬件。</span></li>
 </ol>
 </div>
