@@ -15,9 +15,10 @@ hide:
 <p class="flows-base" markdown>三条流程都以[第 0 部分：基础](0-foundations/README.md)为前提。那里定义了 L1–L5 五个不变性级别，也讲了在哪里、用什么方法比较两次运行。</p>
 <div class="flow-lane" data-lane="pre" data-side="above" markdown>
 <p class="flow-head" markdown><span class="flow-part">第 1 部分</span> [预训练](1-pretraining/README.md) <span class="flow-goal">找到两次运行从哪里开始不一致</span></p>
-<ol class="flow-steps" style="--steps: 7" markdown>
+<ol class="flow-steps" markdown>
 <li markdown="span">[确定性与预检](1-pretraining/determinism-and-preflight.md)<span class="flow-desc">打开让运行可重复的设置，并确认两次运行真的都用上了。</span></li>
 <li markdown="span">[数据对齐](1-pretraining/data-alignment.md)<span class="flow-desc">确认两次运行的每个 rank 在每一步拿到的 batch 完全相同。</span></li>
+<li markdown="span">[切分下的初始化](1-pretraining/sharded-init.md)<span class="flow-desc">两次运行切分模型的方式不同时，让第 0 步的权重和单卡初始化逐 bit 一致。</span></li>
 <li class="flow-handoff" markdown="span">[用 OpGuard 定位](1-pretraining/localize-with-opguard.md)<span class="flow-desc">采集两次运行，找到第一个结果不同的算子，从它往回追到原因，修复后再确认。</span></li>
 <li markdown="span">[训练 step](1-pretraining/training-step.md)<span class="flow-desc">如果原因在反向传播、优化器、loss 或恢复训练里，就让这一部分逐 bit 可重复。</span></li>
 <li markdown="span">[数据并行](1-pretraining/data-parallel.md)<span class="flow-desc">如果原因是跨 rank 求和或分片的梯度，就让求和结果不受任务划分方式的影响。</span></li>
@@ -62,7 +63,8 @@ hide:
 
 1. [确定性与预检](1-pretraining/determinism-and-preflight.md)：打开让运行可重复的设置，并确认两次运行真的都用上了。
 2. [数据对齐](1-pretraining/data-alignment.md)：确认两次运行的每个 rank 在每一步拿到的 batch 完全相同。
-3. [用 OpGuard 定位](1-pretraining/localize-with-opguard.md)：采集两次运行，找到第一个结果不同的算子，再从它往回追到原因。然后修复原因，并确认修复有效。
+3. [任意切分下的初始化](1-pretraining/sharded-init.md)：两次运行切分模型的方式不同时，让第 0 步的权重和单卡初始化逐 bit 一致。
+4. [用 OpGuard 定位](1-pretraining/localize-with-opguard.md)：采集两次运行，找到第一个结果不同的算子，再从它往回追到原因。然后修复原因，并确认修复有效。
 
 接下来，首个分歧点指向哪里，就去读对应的那一页：
 

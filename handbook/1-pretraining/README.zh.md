@@ -34,6 +34,7 @@
 | 1. 选参考运行 | 这次比较要回答哪个问题 | 本页 |
 | 2. 预检与控制 | 两次运行只在你要测试的那一点上不同 | [确定性与预检](determinism-and-preflight.md)；训练 step 的各个部分见[训练 step](training-step.md)；对梯度求和的集合通信见[数据并行](data-parallel.md) |
 | 2. 预检与控制（数据部分） | 每个 rank 在每一步拿到的 token 逐 bit 一致 | [数据对齐](data-alignment.md) |
+| 2. 预检与控制（初始权重） | 两种切分下第 0 步的权重逐 bit 一致 | [任意切分下的初始化](sharded-init.md) |
 | 3. 采集 | 两次运行在每个模型级边界上都有 fingerprint | [用 OpGuard 定位](localize-with-opguard.md)；如果训练任务用了 `torch.compile` 或 CUDA graph，还要看[torch.compile 与 CUDA graph](capture-compiled-code.md) |
 | 4. 首个分歧点 | 第一个结果不同的边界是哪一个 | [用 OpGuard 定位](localize-with-opguard.md) |
 | 5. 判断原因类别 | 原因属于哪一类：设置、训练 step 的某个部分、集合通信、torch.compile 或 CUDA graph、kernel，还是硬件 | 先看本页，再去这类原因对应的那一页 |
@@ -41,7 +42,7 @@
 | 7. 确认 | 重新采集这一对运行后，处处一致 | [用 OpGuard 定位](localize-with-opguard.md) |
 | 8. 回归检查 | 这一对运行留在回归套件里，并且一直保持一致 | [回归](../4-operations/regression.md) |
 
-这一部分的各页按流程的顺序排列。最先做的是第 2 步，分成[确定性与预检](determinism-and-preflight.md)和[数据对齐](data-alignment.md)两页。接下来是核心循环[用 OpGuard 定位](localize-with-opguard.md)：采集两次运行，找到首个分歧点，从它追到原因，修复，再确认修复有效。后面几页对应首个分歧点最常指向的地方：[训练 step](training-step.md) 讲反向、优化器、loss 和恢复训练；[数据并行](data-parallel.md)讲对梯度求和的集合通信；[torch.compile 与 CUDA graph](capture-compiled-code.md)讲怎样在 `torch.compile` 生成的代码和 CUDA graph 重放内部取 fingerprint；[SDC](sdc.md) 讲硬件。
+这一部分的各页按流程的顺序排列。最先做的是第 2 步，分成[确定性与预检](determinism-and-preflight.md)和[数据对齐](data-alignment.md)两页；两次运行切分模型的方式不同时，还要读[任意切分下的初始化](sharded-init.md)。接下来是核心循环[用 OpGuard 定位](localize-with-opguard.md)：采集两次运行，找到首个分歧点，从它追到原因，修复，再确认修复有效。后面几页对应首个分歧点最常指向的地方：[训练 step](training-step.md) 讲反向、优化器、loss 和恢复训练；[数据并行](data-parallel.md)讲对梯度求和的集合通信；[torch.compile 与 CUDA graph](capture-compiled-code.md)讲怎样在 `torch.compile` 生成的代码和 CUDA graph 重放内部取 fingerprint；[SDC](sdc.md) 讲硬件。
 
 ## 思路：让两次运行只差一件事
 

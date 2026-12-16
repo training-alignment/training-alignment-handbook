@@ -22,9 +22,10 @@ the third workflow, which makes it batch-invariant (part 3).
 <p class="flows-base" markdown>All three build on [Part 0: Foundations](0-foundations/README.md), which defines the invariance levels L1–L5 and explains where and how to compare two runs.</p>
 <div class="flow-lane" data-lane="pre" data-side="above" markdown>
 <p class="flow-head" markdown><span class="flow-part">Part 1</span> [Pre-training](1-pretraining/README.md) <span class="flow-goal">Find where two runs stop agreeing</span></p>
-<ol class="flow-steps" style="--steps: 7" markdown>
+<ol class="flow-steps" markdown>
 <li markdown="span">[Preflight](1-pretraining/determinism-and-preflight.md)<span class="flow-desc">Turn on the settings that make a run repeatable, and check that both runs really use them.</span></li>
 <li markdown="span">[Data alignment](1-pretraining/data-alignment.md)<span class="flow-desc">Check that every rank of both runs gets the same batches at every step.</span></li>
+<li markdown="span">[Sharded initialization](1-pretraining/sharded-init.md)<span class="flow-desc">When the runs shard the model differently, make the weights at step 0 equal to one GPU's.</span></li>
 <li class="flow-handoff" markdown="span">[Localize with OpGuard](1-pretraining/localize-with-opguard.md)<span class="flow-desc">Capture both runs, find the first operator where they differ, trace back from it to the cause, then fix the cause and confirm the fix.</span></li>
 <li markdown="span">[Training step](1-pretraining/training-step.md)<span class="flow-desc">If the cause lies in the backward pass, the optimizer, the loss or a resume, make that part repeat bit for bit.</span></li>
 <li markdown="span">[Data parallel](1-pretraining/data-parallel.md)<span class="flow-desc">If the cause is a gradient that ranks sum together or shard, make the sum independent of how the work is split.</span></li>
@@ -73,7 +74,10 @@ part is [pretraining-alignment](../skills/pretraining-alignment/SKILL.md).
    really use them.
 2. [Data alignment](1-pretraining/data-alignment.md): check that every rank of
    both runs gets the same batches at every step.
-3. [Localize with OpGuard](1-pretraining/localize-with-opguard.md): capture
+3. [Initialization under any sharding](1-pretraining/sharded-init.md): when
+   the runs shard the model differently, make the weights at step 0 equal to
+   one GPU's.
+4. [Localize with OpGuard](1-pretraining/localize-with-opguard.md): capture
    both runs, find the first operator where they differ, and trace back from
    it to the cause. Then fix the cause and confirm the fix.
 

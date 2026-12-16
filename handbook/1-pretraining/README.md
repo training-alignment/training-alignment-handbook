@@ -41,6 +41,7 @@ lets an agent carry it out.
 | 1. Choose the reference run | Which question the comparison answers | this page |
 | 2. Preflight and control | That the two runs differ only in the one thing you are testing | [Determinism and preflight](determinism-and-preflight.md); for the parts of a training step, [Training step](training-step.md); for the collectives that sum gradients, [Data parallel](data-parallel.md) |
 | 2. Preflight and control, for the data | That every rank sees the same token bits at every step | [Data alignment](data-alignment.md) |
+| 2. Preflight and control, for the initial weights | That the weights at step 0 are equal under both shardings | [Initialization under any sharding](sharded-init.md) |
 | 3. Capture | That both runs have fingerprints at every model-level boundary | [Localize with OpGuard](localize-with-opguard.md); if the job runs `torch.compile` or CUDA graphs, also [Compiled code and CUDA graphs](capture-compiled-code.md) |
 | 4. First divergence | Which boundary is the first whose bits differ | [Localize with OpGuard](localize-with-opguard.md) |
 | 5. Classify | Which kind of cause it is: a setting, a part of the training step, a collective, compiled code, a kernel or the hardware | this page, then the page for that kind of cause |
@@ -49,8 +50,9 @@ lets an agent carry it out.
 | 8. Regression | That the pair stays in a suite and goes on agreeing | [Regression](../4-operations/regression.md) |
 
 The pages of this part follow the workflow. Step 2 comes first, in
-[Determinism and preflight](determinism-and-preflight.md) and then in
-[Data alignment](data-alignment.md). Next comes the core loop,
+[Determinism and preflight](determinism-and-preflight.md), then in
+[Data alignment](data-alignment.md) and, when the runs shard the model
+differently, in [Initialization under any sharding](sharded-init.md). Next comes the core loop,
 [Localize with OpGuard](localize-with-opguard.md), where you capture both runs,
 find the first divergence, trace it to its cause, fix the cause and confirm
 the fix. The pages after it cover the places a first divergence most often

@@ -2,3 +2,5 @@
 site/
 handbook/skills/
 .source-listings/
+handbook-diff.html
+.sanitize-denylist

@@ -1,0 +1,1544 @@
+{
+ "schema": "bi-results-v1",
+ "example": "sharded_init",
+ "quick": false,
+ "argv": [
+  "sharded_init.py",
+  "--big",
+  "--json",
+  "results-a40.json"
+ ],
+ "env": {
+  "python": "3.10.0",
+  "torch": "2.5.1+cu121",
+  "cuda_build": "12.1",
+  "cudnn": 90100,
+  "nccl": "2.21.5",
+  "gpus": [
+   {
+    "name": "NVIDIA A40",
+    "sm": "86",
+    "memory_gb": 44.3,
+    "sm_count": 84
+   }
+  ],
+  "triton": "3.1.0",
+  "driver": "550.144.03"
+ },
+ "counts": {
+  "ok": 60,
+  "regression": 0,
+  "changed": 0,
+  "info": 2
+ },
+ "checks": [
+  {
+   "name": "device limits",
+   "impl": "torch",
+   "level": "other",
+   "expect": "info",
+   "passed": true,
+   "status": "info",
+   "detail": {
+    "sm_count": 84,
+    "max_threads": 1536,
+    "G_max": 129024
+   }
+  },
+  {
+   "name": "model == torch uniform_ (float32)",
+   "impl": "philox_ref",
+   "level": "other",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "16": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "1000": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "516095": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "516101": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "1548295": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "5000000": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "model == torch uniform_ (bfloat16)",
+   "impl": "philox_ref",
+   "level": "other",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "16": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "1000": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "516095": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "516101": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "1548295": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "5000000": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "naive same seed, Shard(0) x2",
+   "impl": "naive",
+   "level": "L5",
+   "expect": "fail",
+   "passed": false,
+   "status": "ok",
+   "detail": {
+    "mismatches": 512000,
+    "numel": 1024000
+   }
+  },
+  {
+   "name": "offset per shard, Shard(0) x2",
+   "impl": "offset_tracker",
+   "level": "L5",
+   "expect": "fail",
+   "passed": false,
+   "status": "ok",
+   "detail": {
+    "mismatches": 512000,
+    "numel": 1024000
+   }
+  },
+  {
+   "name": "naive same seed, Shard(0) x4",
+   "impl": "naive",
+   "level": "L5",
+   "expect": "fail",
+   "passed": false,
+   "status": "ok",
+   "detail": {
+    "mismatches": 768000,
+    "numel": 1024000
+   }
+  },
+  {
+   "name": "offset per shard, Shard(0) x4",
+   "impl": "offset_tracker",
+   "level": "L5",
+   "expect": "fail",
+   "passed": false,
+   "status": "ok",
+   "detail": {
+    "mismatches": 768000,
+    "numel": 1024000
+   }
+  },
+  {
+   "name": "offset after a tensor: one GPU == offset tracker",
+   "impl": "offset_tracker",
+   "level": "L5",
+   "expect": "fail",
+   "passed": false,
+   "status": "ok",
+   "detail": {
+    "one_gpu": 8,
+    "tracker": 1024000
+   }
+  },
+  {
+   "name": "fixed uniform_ float32 Shard(0) x2",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed uniform_ float32 Shard(0) x3",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed uniform_ float32 Shard(1) x2",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed uniform_ float32 Shard(1) x4",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed uniform_ float32 mesh 2x2",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed uniform_ float32 flat [5,5,6]",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed normal_ float32 Shard(0) x2",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed normal_ float32 Shard(0) x3",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed normal_ float32 Shard(1) x2",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed normal_ float32 Shard(1) x4",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed normal_ float32 mesh 2x2",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed normal_ float32 flat [5,5,6]",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed uniform_(-b,b) float32 Shard(0) x2",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed uniform_(-b,b) float32 Shard(0) x3",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed uniform_(-b,b) float32 Shard(1) x2",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed uniform_(-b,b) float32 Shard(1) x4",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed uniform_(-b,b) float32 mesh 2x2",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed uniform_(-b,b) float32 flat [5,5,6]",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed normal_(0,0.02) float32 Shard(0) x2",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed normal_(0,0.02) float32 Shard(0) x3",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed normal_(0,0.02) float32 Shard(1) x2",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed normal_(0,0.02) float32 Shard(1) x4",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed normal_(0,0.02) float32 mesh 2x2",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed normal_(0,0.02) float32 flat [5,5,6]",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed uniform_ bfloat16 Shard(0) x2",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed uniform_ bfloat16 Shard(0) x3",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed uniform_ bfloat16 Shard(1) x2",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed uniform_ bfloat16 Shard(1) x4",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed uniform_ bfloat16 mesh 2x2",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed uniform_ bfloat16 flat [5,5,6]",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed normal_ bfloat16 Shard(0) x2",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed normal_ bfloat16 Shard(0) x3",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed normal_ bfloat16 Shard(1) x2",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed normal_ bfloat16 Shard(1) x4",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed normal_ bfloat16 mesh 2x2",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed normal_ bfloat16 flat [5,5,6]",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed uniform_(-b,b) bfloat16 Shard(0) x2",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed uniform_(-b,b) bfloat16 Shard(0) x3",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed uniform_(-b,b) bfloat16 Shard(1) x2",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed uniform_(-b,b) bfloat16 Shard(1) x4",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed uniform_(-b,b) bfloat16 mesh 2x2",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed uniform_(-b,b) bfloat16 flat [5,5,6]",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed normal_(0,0.02) bfloat16 Shard(0) x2",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed normal_(0,0.02) bfloat16 Shard(0) x3",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed normal_(0,0.02) bfloat16 Shard(1) x2",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed normal_(0,0.02) bfloat16 Shard(1) x4",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed normal_(0,0.02) bfloat16 mesh 2x2",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed normal_(0,0.02) bfloat16 flat [5,5,6]",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "(4, 4)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(257, 33)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1024, 1000)": {
+     "mismatches": 0,
+     "offset_equal": true
+    },
+    "(1000, 4096)": {
+     "mismatches": 0,
+     "offset_equal": true
+    }
+   }
+  },
+  {
+   "name": "fixed normal_ float32 empty shard (3 rows over 4)",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "mismatches": 0,
+    "offset_equal": true
+   }
+  },
+  {
+   "name": "model without the split == torch (probe)",
+   "impl": "philox_ref",
+   "level": "other",
+   "expect": "fail",
+   "passed": false,
+   "status": "ok",
+   "detail": {
+    "launches": [
+     [
+      0,
+      268959744
+     ],
+     [
+      268959744,
+      268959744
+     ]
+    ],
+    "probe": 212251
+   }
+  },
+  {
+   "name": "fixed uniform_ over 2 GiB, flat x2, then a small tensor",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "mismatches": 0,
+    "next_tensor_mismatches": 0,
+    "offset_equal": true
+   }
+  },
+  {
+   "name": "fixed uniform_ over 2 GiB, flat x3, then a small tensor",
+   "impl": "coord_kernel",
+   "level": "L5",
+   "expect": "pass",
+   "passed": true,
+   "status": "ok",
+   "detail": {
+    "mismatches": 0,
+    "next_tensor_mismatches": 0,
+    "offset_equal": true
+   }
+  },
+  {
+   "name": "model: SM count 84 vs 10, all sizes equal",
+   "impl": "philox_ref",
+   "level": "other",
+   "expect": "fail",
+   "passed": false,
+   "status": "ok",
+   "detail": {
+    "mismatches_by_numel": {
+     "256": 0,
+     "15360": 0,
+     "15361": 1,
+     "50000": 34640,
+     "129024": 113664,
+     "1000000": 984640
+    },
+    "elements_per_round_here": 516096
+   }
+  },
+  {
+   "name": "torch uniform_ digests (compare across GPUs)",
+   "impl": "torch",
+   "level": "other",
+   "expect": "info",
+   "passed": true,
+   "status": "info",
+   "detail": {
+    "256": "62030dfadf165126",
+    "15360": "09071e070b993c5d",
+    "15361": "978e1acb0eff4b74",
+    "1000000": "c4c63f9bb2ec95df"
+   }
+  }
+ ],
+ "measurements": [
+  {
+   "name": "uniform_ bf16 8192x8192, torch one GPU",
+   "value": 0.2515964210033417,
+   "unit": "ms",
+   "impl": "torch"
+  },
+  {
+   "name": "uniform_ bf16 8192x8192, coordinate kernel (whole tensor)",
+   "value": 0.8486215025186539,
+   "unit": "ms",
+   "impl": "coord_kernel"
+  },
+  {
+   "name": "normal_ bf16 8192x8192, torch one GPU",
+   "value": 0.27034301310777664,
+   "unit": "ms",
+   "impl": "torch"
+  },
+  {
+   "name": "normal_ bf16 8192x8192, coordinate kernel (whole tensor)",
+   "value": 1.2338127940893173,
+   "unit": "ms",
+   "impl": "coord_kernel"
+  }
+ ],
+ "extra": {}
+}

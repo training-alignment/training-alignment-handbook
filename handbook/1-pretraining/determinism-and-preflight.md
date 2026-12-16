@@ -120,4 +120,6 @@ not show up, because it is a change in code, not in a setting
   matter for a full training step, and what each fix costs.
 - [Data parallel](data-parallel.md) covers the collective settings for
   gradients.
+- [Initialization under any sharding](sharded-init.md) makes the same seed
+  give the same initial weights when the runs shard the model differently.
 - [pretraining-alignment skill](../../skills/pretraining-alignment/SKILL.md).

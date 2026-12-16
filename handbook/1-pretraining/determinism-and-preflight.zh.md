@@ -64,4 +64,5 @@
 - [报告：预检发现了什么，以及每漏掉一项恢复状态时的表现](../../examples/pretraining_e2e/REPORT.md#the-determinism-preflight)。
 - [训练 step](training-step.md) 列出完整的训练 step 中哪些设置和状态有影响，以及每种修法的代价。
 - [数据并行](data-parallel.md)讲梯度的集合通信该怎样设置。
+- [任意切分下的初始化](sharded-init.md)讲两次运行切分模型的方式不同时，怎样让同一个种子得到同样的初始权重。
 - [pretraining-alignment skill](../../skills/pretraining-alignment/SKILL.md)。

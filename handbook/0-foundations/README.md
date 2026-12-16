@@ -12,7 +12,9 @@ few ideas, and this part teaches them:
 2. a kernel picks the order of a sum from the shape of its input;
 3. a deterministic kernel is not necessarily an invariant one;
 4. invariance comes in five levels, L1 to L5;
-5. two runs are compared bit for bit, at operator boundaries, using small
+5. a sum can be made independent of its order, at a cost in precision, by
+   making every addition exact;
+6. two runs are compared bit for bit, at operator boundaries, using small
    summaries called fingerprints.
 
 Two runs are **aligned** when they are meant to compute the same model from
@@ -162,6 +164,84 @@ Verify the levels on each stack separately; a bitwise comparison across stacks
 is a separate claim that needs its own measurement. The
 [alignment-pipeline skill](../../skills/alignment-pipeline/SKILL.md) sends
 each scenario to the workflow that handles it.
+
+## Making the order not matter {#exact-sums-on-a-shared-grid}
+
+Every fix in this handbook so far fixes the order: both runs add the same
+numbers in the same tree. There is a second route, which leaves the order
+free and makes every addition exact instead. An addition that does not round
+is associative, so when no addition in a sum rounds, every order, tree and
+ring gives the same bits.
+
+Here is a tiny example. Take four inputs, 1.3, 0.45, −0.9 and 0.2. The
+largest lies in [1, 2), so choose a grid with a unit of 1/8 and round each
+input toward zero to a whole number of eighths: 10/8, 3/8, −7/8 and 1/8.
+Every partial sum, in any order, is now a small whole number of eighths, and
+fp32 holds each one exactly. The sum is 7/8 in every order. It is not the
+sum of the original inputs (that is 1.05): truncation trades precision for an
+order that no longer matters.
+
+The general form is a **shared grid**. Take E, the largest exponent among the
+n inputs of a sum, keep k bits after the leading bit, and truncate every
+input to a whole multiple of the unit 2^(E−k). Every input is then at most
+2^(k+1) units, any partial sum is below n·2^(k+1) units, and fp32, with its
+24-bit significand, holds every partial sum exactly when
+
+| Operation | The sum is exact in fp32 when |
+|---|---|
+| A sum of n values | k + ⌈log2 n⌉ ≤ 23 |
+| A dot product of length K (each product has up to 2(k+1) bits) | 2(k+1) − 1 + ⌈log2 K⌉ ≤ 23 |
+
+A long dot product leaves few bits: at K = 131072 the second line allows
+k = 2. Two levels recover most of them. Cut K into blocks of 256 and sum each
+block exactly with k = 7; then truncate the 512 block sums again, on a grid of
+their own, and add them with k = 14. The result again does not depend on
+the order, and it is far more accurate than one level (measured: see
+[report](../../examples/exact_grid/REPORT.md#case-b-a-dot-product-of-length-131072)).
+
+**Rule.** A sum truncated to a shared grid within its bit budget gives the
+same bits in every order, on one GPU or across ranks. It holds only when
+three things are the same in both runs:
+
+1. **The grid.** Both runs use the same E and k for the same sum. A rank that
+   picks E from its own slice truncates to a different grid, and the sums
+   no longer agree. E can be recorded in a reference run and replayed, or
+   found at run time with an all-reduce of the maximum, which is exact
+   because a maximum does not round. This is the same principle as the
+   logical TP size in [collectives](../3-kernels/collectives.md): every
+   parameter that decides a rounding is fixed across configurations, not
+   chosen by a rank from the data it sees.
+2. **The boundaries where truncation happens.** Truncation is not linear:
+   truncating two halves and adding them is not truncating the whole. In the
+   two-level scheme, every rank must hold whole blocks, so a TP or SP split
+   has to fall on a block boundary.
+3. **No rounding in between.** A partial sum stored in bf16 between two ranks
+   is a rounding, and it brings the order back. Keep partial sums in fp32, or
+   put the values on a grid that bf16 holds exactly before sending them, and
+   add them in fp32 on arrival.
+
+The bit budget counts every leaf of the sum, across all ranks and all
+micro-batches, not the leaves of one call. It is also a worst case: data
+with random signs stays far below it, so a test can pass with too many bits
+and fail later on other data. Compute k from n; do not tune it on a test
+(measured: see
+[report](../../examples/exact_grid/REPORT.md#case-a-one-sum-of-4096-values)).
+
+The two routes do different jobs:
+
+| | Fix the order | Exact sums on a shared grid |
+|---|---|---|
+| What changes | The kernels and the collectives | Only the inputs of each sum |
+| Precision | Unchanged | Lost: the low bits of every input |
+| Where it is used | In production, for training and serving | For checking only |
+| What both runs must share | The order | The grid, the block boundaries, and no rounding in between |
+
+So a shared grid answers one question: do two implementations differ only in
+the order of their sums? This is the question a framework migration or a new
+collective raises, when the first divergence is a legitimate change of
+order. If the two runs still differ after truncation, the difference is not
+the order, and [OpGuard](../1-pretraining/localize-with-opguard.md) finds
+the first operator where it starts.
 
 ## Which nondeterminism to remove, and which to leave visible {#controlled-and-residual-nondeterminism}
 
@@ -316,6 +396,13 @@ every new case.
     fingerprints as evidence only when their widths match and the value is not
     zero, and recapture the full tensors of any region you suspect.
 
+!!! warning "A grid each rank picks for itself"
+    A rank that picks the exponent of its grid from its own slice agrees with
+    the shared grid only while its slice happens to contain the largest
+    exponent. A test can pass at a low degree and fail at a higher one. Take
+    the exponent from the whole sum: a reference run, or an all-reduce of the
+    maximum.
+
 !!! warning "Comparing two stacks as if they were one"
     The levels hold on one GPU type and one set of library versions. A bitwise
     difference between GPU generations is expected, not a bug. Verify each
@@ -329,6 +416,8 @@ every new case.
   timing (atomics), so a row's bits can depend on its batch or on the run.
 - Deterministic (L1) is not the same as invariant (L2–L5); always say which
   level a claim holds at.
+- A sum truncated to a shared grid within its bit budget gives the same bits
+  in every order; use it to check that two runs differ only in order.
 - Compare bit for bit, at model-level operator boundaries, using XOR
   fingerprints.
 - Control the avoidable nondeterminism, and leave the residual nondeterminism
@@ -343,5 +432,9 @@ every new case.
   fixed.
 - [opguard_bridge.py](../../tools/opguard_bridge.py) defines the fingerprint
   formats.
+- [Report: sums that do not depend on their order](../../examples/exact_grid/REPORT.md),
+  with the code and every case; ReproBLAS
+  ([technical report](https://www2.eecs.berkeley.edu/Pubs/TechRpts/2016/EECS-2016-121.html))
+  is a more accurate order-independent summation.
 - [Report: tolerances against bitwise comparison](../../examples/pretraining_e2e/REPORT.md#overview-tolerances-against-bitwise-comparison).
 - [alignment-pipeline skill](../../skills/alignment-pipeline/SKILL.md).

@@ -122,6 +122,7 @@ identical results at every degree tested and across an elastic resume
 | Every element that differs has moved to another owning rank | the order of a reduce-scatter follows the owning rank |
 | Almost every element differs at another degree, under any collective | the backward pass on each rank is part of the arithmetic, so use logical shards |
 | The clipping norm differs only for some placements | NCCL adds up the sums of squares of the shards |
+| The clipping norm differs although the sums of squares below it agree | A lower level passed its norm up, and the level above squared it again |
 
 ## What can go wrong
 
@@ -147,6 +148,14 @@ identical results at every degree tested and across an elastic resume
     sharding, and it fails for others. Use the logical norm with its aligned
     blocks.
 
+!!! warning "Taking the square root below the top"
+    A norm computed in levels (per shard, per group, then across ranks)
+    sometimes passes each level's norm up and squares it again. A square root
+    rounds, and squaring does not undo it: in fp32, the square of sqrt(2) is
+    1.99999988. The norm then differs from one that passes sums of squares,
+    even with the same tree (measured: see [report](../../examples/exact_grid/REPORT.md#case-c-a-hierarchical-norm)). Pass sums of
+    squares at every level, and take the square root once, at the top.
+
 !!! warning "Logical shards do not give the batched gradient"
     Logical shards at d = 1 give a different result from one batched backward
     pass over the same sequences. Both are correct roundings of different
@@ -160,7 +169,7 @@ identical results at every degree tested and across an elastic resume
 - Another degree means another set of partial sums, so only logical shards
   with one fixed tree give L5 and an elastic resume.
 - Norms and mean losses are sums across ranks too, so give them the same
-  fixed tree.
+  fixed tree, pass sums of squares up, and take the square root once.
 - Pin the optimizer's code path.
 
 ## Go deeper

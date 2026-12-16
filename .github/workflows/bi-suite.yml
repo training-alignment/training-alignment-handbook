@@ -31,8 +31,10 @@ on:
       - "examples/**"
       - "suite/**"
       - ".github/workflows/bi-suite.yml"
-  schedule:
-    - cron: "17 6 * * 1"        # weekly: catches driver and library updates on the runner
+  # Weekly schedule switched off: no GPU runner is registered yet, so every scheduled run
+  # waited 24 h for one and was cancelled. Turn it back on once the runner exists.
+  # schedule:
+  #   - cron: "17 6 * * 1"      # weekly: catches driver and library updates on the runner
 
 concurrency:
   group: bi-suite-${{ github.ref }}

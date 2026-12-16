@@ -1,0 +1,344 @@
+{
+ "env": {
+  "python": "3.9.6",
+  "numpy": "2.0.2",
+  "machine": "arm64"
+ },
+ "params": {
+  "A_n": 4096,
+  "K": 131072,
+  "M": 64,
+  "block": 256,
+  "k_one_level": 2,
+  "k1": 7,
+  "k2": 14
+ },
+ "summary": {
+  "checks": 33,
+  "as_expected": 33
+ },
+ "checks": [
+  {
+   "check": "A0 plain fp32 inputs: every order gives the same sum (normal)",
+   "result": "fail",
+   "expect": "fail",
+   "as_expected": true,
+   "dist": "normal",
+   "columns_with_several_results": 256,
+   "columns": 256,
+   "max_results_per_column": 29
+  },
+  {
+   "check": "A1 shared grid, k = 11: every order gives the same sum (normal)",
+   "result": "pass",
+   "expect": "pass",
+   "as_expected": true,
+   "dist": "normal",
+   "k": 11,
+   "orders": 30
+  },
+  {
+   "check": "A1 that sum equals the exact sum of the truncated inputs (normal)",
+   "result": "pass",
+   "expect": "pass",
+   "as_expected": true,
+   "dist": "normal"
+  },
+  {
+   "check": "A2 two bits over the budget, k = 13, random signs: every order gives the same sum (normal)",
+   "result": "pass",
+   "expect": "pass",
+   "as_expected": true,
+   "dist": "normal",
+   "columns_with_several_results": 0,
+   "columns": 256,
+   "note": "exact by luck, not by the budget"
+  },
+  {
+   "check": "A2 two bits over the budget, k = 13, values in U(1, 2): every order gives the same sum",
+   "result": "fail",
+   "expect": "fail",
+   "as_expected": true,
+   "dist": "uniform(1,2)",
+   "columns_with_several_results": 256,
+   "columns": 256
+  },
+  {
+   "check": "A2 within the budget, k = 11, values in U(1, 2): every order gives the same sum",
+   "result": "pass",
+   "expect": "pass",
+   "as_expected": true,
+   "dist": "uniform(1,2)"
+  },
+  {
+   "check": "A3 each rank picks its grid from its own slice: equals the single-device sum (normal)",
+   "result": "fail",
+   "expect": "fail",
+   "as_expected": true,
+   "dist": "normal",
+   "columns_that_differ": 56,
+   "columns": 256
+  },
+  {
+   "check": "A4 the max of the ranks' local exponents is the global exponent (normal)",
+   "result": "pass",
+   "expect": "pass",
+   "as_expected": true,
+   "dist": "normal"
+  },
+  {
+   "check": "A4 with that shared grid, ranks in ring and in tree order equal the single device (normal)",
+   "result": "pass",
+   "expect": "pass",
+   "as_expected": true,
+   "dist": "normal"
+  },
+  {
+   "check": "A0 plain fp32 inputs: every order gives the same sum (wide)",
+   "result": "fail",
+   "expect": "fail",
+   "as_expected": true,
+   "dist": "wide",
+   "columns_with_several_results": 256,
+   "columns": 256,
+   "max_results_per_column": 29
+  },
+  {
+   "check": "A1 shared grid, k = 11: every order gives the same sum (wide)",
+   "result": "pass",
+   "expect": "pass",
+   "as_expected": true,
+   "dist": "wide",
+   "k": 11,
+   "orders": 30
+  },
+  {
+   "check": "A1 that sum equals the exact sum of the truncated inputs (wide)",
+   "result": "pass",
+   "expect": "pass",
+   "as_expected": true,
+   "dist": "wide"
+  },
+  {
+   "check": "A2 two bits over the budget, k = 13, random signs: every order gives the same sum (wide)",
+   "result": "pass",
+   "expect": "pass",
+   "as_expected": true,
+   "dist": "wide",
+   "columns_with_several_results": 0,
+   "columns": 256,
+   "note": "exact by luck, not by the budget"
+  },
+  {
+   "check": "A3 each rank picks its grid from its own slice: equals the single-device sum (wide)",
+   "result": "fail",
+   "expect": "fail",
+   "as_expected": true,
+   "dist": "wide",
+   "columns_that_differ": 251,
+   "columns": 256
+  },
+  {
+   "check": "A4 the max of the ranks' local exponents is the global exponent (wide)",
+   "result": "pass",
+   "expect": "pass",
+   "as_expected": true,
+   "dist": "wide"
+  },
+  {
+   "check": "A4 with that shared grid, ranks in ring and in tree order equal the single device (wide)",
+   "result": "pass",
+   "expect": "pass",
+   "as_expected": true,
+   "dist": "wide"
+  },
+  {
+   "check": "B0 plain fp32: TP sums equal the single-device sum",
+   "result": "fail",
+   "expect": "fail",
+   "as_expected": true,
+   "columns_that_differ": {
+    "C2_ring": 64,
+    "C2_tree": 64,
+    "C4_ring": 64,
+    "C4_tree": 64,
+    "C8_ring": 64,
+    "C8_tree": 64
+   },
+   "columns": 64
+  },
+  {
+   "check": "B1 two levels: every in-block order x C in {1,2,4,8} x ring/tree/sequential equals the single device",
+   "result": "pass",
+   "expect": "pass",
+   "as_expected": true,
+   "runs": 48
+  },
+  {
+   "check": "B2 one level, k = 2: sequential, reversed and tree give the same bits",
+   "result": "pass",
+   "expect": "pass",
+   "as_expected": true,
+   "k": 2
+  },
+  {
+   "check": "B3 each rank picks the level-1 grid from its own slice (C = 2): equals the single device",
+   "result": "pass",
+   "expect": "pass",
+   "as_expected": true,
+   "columns_that_differ": 0,
+   "columns": 64,
+   "slice_exponents_below_global": 0
+  },
+  {
+   "check": "B4 each rank picks the level-2 grid from its own blocks (C = 2): equals the single device",
+   "result": "fail",
+   "expect": "fail",
+   "as_expected": true,
+   "columns_that_differ": 28,
+   "columns": 64
+  },
+  {
+   "check": "B3 each rank picks the level-1 grid from its own slice (C = 4): equals the single device",
+   "result": "pass",
+   "expect": "pass",
+   "as_expected": true,
+   "columns_that_differ": 0,
+   "columns": 64,
+   "slice_exponents_below_global": 0
+  },
+  {
+   "check": "B4 each rank picks the level-2 grid from its own blocks (C = 4): equals the single device",
+   "result": "fail",
+   "expect": "fail",
+   "as_expected": true,
+   "columns_that_differ": 39,
+   "columns": 64
+  },
+  {
+   "check": "B3 each rank picks the level-1 grid from its own slice (C = 8): equals the single device",
+   "result": "fail",
+   "expect": "fail",
+   "as_expected": true,
+   "columns_that_differ": 64,
+   "columns": 64,
+   "slice_exponents_below_global": 2
+  },
+  {
+   "check": "B4 each rank picks the level-2 grid from its own blocks (C = 8): equals the single device",
+   "result": "fail",
+   "expect": "fail",
+   "as_expected": true,
+   "columns_that_differ": 40,
+   "columns": 64
+  },
+  {
+   "check": "B5 rank boundaries cut 1 blocks in half (C = 3): equals the single device",
+   "result": "fail",
+   "expect": "fail",
+   "as_expected": true,
+   "columns_that_differ": 62,
+   "columns": 64
+  },
+  {
+   "check": "B5 the same C = 3 with boundaries on whole blocks: equals the single device",
+   "result": "pass",
+   "expect": "pass",
+   "as_expected": true
+  },
+  {
+   "check": "B5 rank boundaries cut 2 blocks in half (C = 5): equals the single device",
+   "result": "fail",
+   "expect": "fail",
+   "as_expected": true,
+   "columns_that_differ": 61,
+   "columns": 64
+  },
+  {
+   "check": "B5 the same C = 5 with boundaries on whole blocks: equals the single device",
+   "result": "pass",
+   "expect": "pass",
+   "as_expected": true
+  },
+  {
+   "check": "B6 rank sums rounded to bf16 before the cross-rank sum (C = 4): equals the single device",
+   "result": "fail",
+   "expect": "fail",
+   "as_expected": true,
+   "columns_that_differ": 64,
+   "columns": 64
+  },
+  {
+   "check": "B7 block sums on a grid bf16 holds (k2 = 7), sent as bf16 and added in fp32: every C and order equals the single device",
+   "result": "pass",
+   "expect": "pass",
+   "as_expected": true
+  },
+  {
+   "check": "C fp32 sqrt(2) squared is 2",
+   "result": "fail",
+   "expect": "fail",
+   "as_expected": true
+  },
+  {
+   "check": "C passing sqrt(s) and squaring it again gives the same norm as passing s (same tree, 2000 random gradients of 64 slots)",
+   "result": "fail",
+   "expect": "fail",
+   "as_expected": true,
+   "trials_that_differ": 236,
+   "trials": 2000
+  }
+ ],
+ "measures": [
+  {
+   "measure": "A1 error of the truncated sum against the fp64 sum of the original inputs, relative to sum |x| (median over columns)",
+   "value": 7.723217819554376e-06,
+   "dist": "normal",
+   "k": 11
+  },
+  {
+   "measure": "A0 the same error for plain fp32 sequential summation (median over columns)",
+   "value": 1.0810498312596095e-08,
+   "dist": "normal"
+  },
+  {
+   "measure": "A1 error of the truncated sum against the fp64 sum of the original inputs, relative to sum |x| (median over columns)",
+   "value": 0.0006406675780974086,
+   "dist": "wide",
+   "k": 11
+  },
+  {
+   "measure": "A0 the same error for plain fp32 sequential summation (median over columns)",
+   "value": 1.0972595760883566e-07,
+   "dist": "wide"
+  },
+  {
+   "measure": "B1 error of the two-level result against fp64 of the original inputs, relative to sum |x*w| (median over columns)",
+   "value": 6.7378919998818e-05,
+   "k1": 7,
+   "k2": 14
+  },
+  {
+   "measure": "B0 the same error for plain fp32 sequential summation (median over columns)",
+   "value": 1.3116836280871023e-08
+  },
+  {
+   "measure": "B2 error of the one-level result against fp64 of the original inputs, relative to sum |x*w| (median over columns)",
+   "value": 0.001729380101199623,
+   "k": 2
+  },
+  {
+   "measure": "B7 error with k2 = 7, relative to sum |x*w| (median over columns)",
+   "value": 8.585961041679464e-05
+  },
+  {
+   "measure": "C fp32 sqrt(2) squared",
+   "value": 1.9999998807907104,
+   "bits": "0x3fffffff"
+  },
+  {
+   "measure": "C fraction of random fp32 s in (0, 100) with sqrt(s)^2 != s",
+   "value": 0.501853
+  }
+ ]
+}

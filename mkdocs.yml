@@ -141,6 +141,7 @@ nav:
       - 1-pretraining/README.md
       - 1-pretraining/determinism-and-preflight.md
       - 1-pretraining/data-alignment.md
+      - 1-pretraining/sharded-init.md
       - 1-pretraining/localize-with-opguard.md
       - 1-pretraining/training-step.md
       - 1-pretraining/data-parallel.md
